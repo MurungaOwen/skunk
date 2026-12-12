@@ -27,7 +27,7 @@ async function ensureEnrollment(page) {
 async function runStudentJourney() {
   logStep('Starting student journey');
   const browser = await chromium.launch({ headless: true, executablePath });
-  const context = await browser.newContext({ baseURL: BASE_URL });
+  const context = await browser.newContext({ baseURL: BASE_URL, ignoreHTTPSErrors: true });
   const page = await context.newPage();
 
   // Public catalog
@@ -69,7 +69,7 @@ async function runStudentJourney() {
 async function runAdminJourney() {
   logStep('Starting admin journey');
   const browser = await chromium.launch({ headless: true, executablePath });
-  const context = await browser.newContext({ baseURL: BASE_URL });
+  const context = await browser.newContext({ baseURL: BASE_URL, ignoreHTTPSErrors: true });
   const page = await context.newPage();
 
   await page.goto('/admin/login', { waitUntil: 'domcontentloaded' });

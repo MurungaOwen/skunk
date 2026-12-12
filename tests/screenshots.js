@@ -38,7 +38,7 @@ async function ensureEnrollment(page) {
 }
 
 async function studentFlow(browser) {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
   const page = await context.newPage();
   await page.setViewportSize({ width: 1400, height: 900 });
 
@@ -68,7 +68,7 @@ async function studentFlow(browser) {
 }
 
 async function adminFlow(browser) {
-  const context = await browser.newContext();
+  const context = await browser.newContext({ ignoreHTTPSErrors: true });
   const page = await context.newPage();
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto(`${BASE_URL}/admin/login`, { waitUntil: 'networkidle' });
