@@ -1,0 +1,29 @@
+import json
+import sys
+from rich.console import Console
+from rich.panel import Panel
+from rich.syntax import Syntax
+
+from protocol import build_default_protocol, format_transcript, generate_brief
+
+
+console = Console()
+
+def main():
+    if len(sys.argv) < 2:
+        console.print("[red]Please provide a topic, e.g.,[/red] python src/run_demo.py \"Ship a small RAG PoC\"")
+        raise SystemExit(1)
+
+    topic = sys.argv[1]
+    protocol = build_default_protocol()
+    transcript = protocol.run(topic)
+
+    console.rule(f"Protocol: Research ↔ Critic on '{topic}'")
+    console.print(Panel.fit(format_transcript(transcript), title="Transcript"))
+
+    brief = generate_brief(transcript)
+    console.print(Panel.fit(json.dumps(brief, indent=2), title="Structured Brief"))
+
+
+if __name__ == "__main__":
+    main()

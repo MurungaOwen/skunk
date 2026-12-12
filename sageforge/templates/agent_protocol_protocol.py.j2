@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable, List
+
+
+@dataclass
+class Message:
+    role: str
+    content: str
+    step: int
+
+
+def format_transcript(messages: List[Message]) -> str:
+    lines = []
+    for m in messages:
+        lines.append(f"[{m.step}] {m.role}: {m.content}")
+    return "\n".join(lines)
+
+
+class Agent:
+    def __init__(self, name: str, generate: Callable[[List[Message]], str]):
+        self.name = name
+        self._generate = generate
+
+    def respond(self, history: List[Message]) -> Message:
+        content = self._generate(history)
+        return Message(role=self.name, content=content, step=len(history))
+
+
+class Protocol:
+    def __init__(self, research_agent: Agent, critic_agent: Agent, max_turns: int = 6):
+        self.research_agent = research_agent
+        self.critic_agent = critic_agent
+        self.max_turns = max_turns
+
+    def run(self, topic: str) -> List[Message]:
+        history: List[Message] = [
+            Message(role="system", content=f"Topic: {topic}", step=0)
+        ]
+
+        agents = [self.research_agent, self.critic_agent]
+        turn = 0
+        while len(history) < self.max_turns + 1:  # include system message
+            agent = agents[turn % len(agents)]
+            history.append(agent.respond(history))
+
+            if any(word in history[-1].content.lower() for word in ["ready", "handoff", "done"]):
+                break
+            turn += 1
+
+        # Final synthesis from research agent
+        history.append(self.research_agent.respond(history))
+        return history
+
+
+def build_default_protocol() -> Protocol:
+    def research_generate(history: List[Message]) -> str:
+        topic_msg = history[0].content.replace("Topic: ", "")
+        critic_notes = [m.content for m in history if m.role == "Critic"]
+        if not critic_notes:
+            return (
+                f"Initial plan for '{topic_msg}': 1) Clarify scope 2) Quick research 3) "
+                "Draft solution 4) Evaluate. Feedback requested."
+            )
+
+        latest = critic_notes[-1]
+        return (
+            "Revising based on critique: focusing scope, adding fast experiment steps, "
+            "and defining observable success signals. Ready for handoff when approved."
+        )
+
+    def critic_generate(history: List[Message]) -> str:
+        research_msgs = [m.content for m in history if m.role == "Research"]
+        if not research_msgs:
+            return "Requesting initial plan before critique."
+
+        if len(research_msgs) == 1:
+            return (
+                "Critique: clarify the goal, define data sources, and specify a timebox. "
+                "Ask for explicit evaluation criteria and rollback steps."
+            )
+
+        return (
+            "Looks solid. Ensure risks and evaluation metrics are explicit. If ready, say 'handoff'."
+        )
+
+    research_agent = Agent(name="Research", generate=research_generate)
+    critic_agent = Agent(name="Critic", generate=critic_generate)
+    return Protocol(research_agent=research_agent, critic_agent=critic_agent, max_turns=6)
+
+
+def generate_brief(transcript: List[Message]) -> dict:
+    topic = transcript[0].content.replace("Topic: ", "")
+    return {
+        "topic": topic,
+        "summary": transcript[-1].content,
+        "transcript": [m.__dict__ for m in transcript],
+        "evaluation": {
+            "checks": [
+                "Scope clarified",
+                "Risks listed",
+                "Observable success metrics",
+            ],
+            "status": "pending",
+        },
+    }

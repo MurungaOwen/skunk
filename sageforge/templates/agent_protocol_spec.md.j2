@@ -1,0 +1,13 @@
+# Agent Protocol Specification
+
+- **Actors:** Research (proposes), Critic (challenges)
+- **Turns:** Alternating, max 6, plus a final Research synthesis.
+- **Message:** `{ role, content, step }`
+- **Topic:** Provided as system message `[0]`.
+- **Exit:** If any message contains `ready|handoff|done`, protocol stops early.
+- **Output:** Transcript and structured brief `{ topic, summary, transcript, evaluation }`.
+
+## Guarantees
+- Transcript order is deterministic and bounded.
+- No external network or API calls required.
+- Safe to replace `generate` functions with LLM calls.

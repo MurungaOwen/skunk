@@ -1,0 +1,12 @@
+import argparse
+
+
+def main():
+    parser = argparse.ArgumentParser(description="{{ project_name }} experiment entry point")
+    parser.add_argument("--run-name", default="dev", help="Name of the run")
+    args = parser.parse_args()
+    print(f"Running experiment: {args.run_name}")
+
+
+if __name__ == "__main__":
+    main()

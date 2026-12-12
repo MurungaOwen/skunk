@@ -1,0 +1,31 @@
+# {{ project_name }} — Protocol-driven Agents
+
+This scaffold demonstrates a small, protocol-driven agentic workflow you can run locally without external APIs. It ships with a lightweight protocol that coordinates a Research agent and a Critic agent to iterate on a topic and produce an actionable brief.
+
+## What's inside?
+- `src/protocol.py`: A minimal framework for defining agents, messages, and a turn-based protocol with transcripts.
+- `src/run_demo.py`: Runner script to execute the protocol and print a Rich-formatted transcript.
+- `specs/protocol.md`: The high-level protocol contract and guarantees.
+- `requirements.txt`: Dependencies for local runs (Rich only).
+
+## Quickstart
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python src/run_demo.py "Build a fast local RAG prototype"
+```
+
+You should see a short dialogue between a Research agent and a Critic agent, followed by a structured summary you can reuse.
+
+## How it works
+- The `Protocol` coordinates two agents across bounded turns, exchanging `Message` objects.
+- `ResearchAgent` proposes plans and revisions; `CriticAgent` challenges assumptions and requests clarifications.
+- The demo enforces max turns and produces a final structured brief (problem, plan, risks, evaluation signals).
+
+## Extending
+- Swap `ResearchAgent.generate` with an LLM call to make the loop model-backed.
+- Add more agents (e.g., Risk, Ops) by extending the `Agent` base class.
+- Persist transcripts to a vector store or forward them to downstream tools.
+
+Happy building!
