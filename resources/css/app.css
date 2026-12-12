@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body {
+        @apply bg-slate-50 text-slate-900;
+        background-image: radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.08), transparent 32%),
+            radial-gradient(circle at 80% 0%, rgba(14, 165, 233, 0.08), transparent 26%),
+            radial-gradient(circle at 50% 80%, rgba(236, 72, 153, 0.08), transparent 30%);
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-semibold text-slate-900;
+    }
+}
+
+@layer components {
+    .page-shell {
+        @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    }
+
+    .card {
+        @apply bg-white shadow-lg rounded-2xl border border-slate-100;
+    }
+
+    .card-header {
+        @apply flex items-center justify-between gap-3;
+    }
+
+    .pill {
+        @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-indigo-50 text-indigo-700;
+    }
+
+    .primary-cta {
+        @apply inline-flex items-center justify-center px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold shadow hover:bg-indigo-700 transition;
+    }
+
+    .secondary-cta {
+        @apply inline-flex items-center px-3 py-2 rounded-lg text-indigo-700 bg-indigo-50 font-medium hover:bg-indigo-100;
+    }
+
+    .soft-section {
+        @apply card p-6 md:p-8;
+    }
+
+    .section-title {
+        @apply text-2xl font-bold text-slate-900 mb-2;
+    }
+
+    .muted {
+        @apply text-sm text-slate-600;
+    }
+}

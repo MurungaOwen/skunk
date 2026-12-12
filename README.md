@@ -1,71 +1,61 @@
-# Sageforge: Agent Protocol scaffolds for AI/Software Engineers
+# E-Learning SaaS (Laravel + Filament)
 
-Sageforge is a lightweight scaffolding toolkit that keeps your projects tidy and repeatable. It ships with ready-to-use project scaffolds and a concise checklist you can drop into any repo.
+A Coursera-inspired e-learning platform with public catalog, enrollments, lesson progress tracking, and a polished Filament admin. Includes seeded demo content, responsive Blade/Tailwind UI, and screenshot/UAT scripts.
 
-## Quick start
+## Features
+- Public course catalog with hero gradient, Figtree font, and course details pages
+- Auth (Laravel Breeze) with email verification flows and profile management
+- Enrollment and progress tracking per lesson
+- Filament admin (users, courses, modules, lessons, enrollments, progress) with charts and widgets
+- Seeded demo data and bundled Filament assets for offline/tunneled environments
+- UAT and screenshot scripts for quick QA
 
+## Tech Stack
+- Laravel 13.x, PHP 8.3+ (platform.php 8.3.0)
+- Filament 3.x admin
+- Tailwind via CDN, Alpine via Vite, Livewire
+- SQLite database stored at `database/database.sqlite`
+
+## Local setup
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -U pip
-pip install -e .  # editable install
+# Install dependencies
+composer install
+npm install
 
-sageforge --help
+# Copy environment
+cp .env.example .env
+php artisan key:generate
+
+# SQLite database
+mkdir -p database
+: > database/database.sqlite
+php artisan migrate --seed
+
+# Run dev servers
+php artisan serve --host 0.0.0.0 --port 8000
+npm run dev
 ```
 
-## Scaffolds
+APP_URL should remain `http://localhost:8000` locally. The app derives its root URL from forwarded headers when behind a proxy/tunnel.
 
-`sageforge scaffold` creates a ready-to-extend project from templates:
+## Admin access
+- Admin panel: `/admin`
+- Default admin user: email `admin@example.com`, password `password`
 
-- **ml-experiment**: notebook/data folders, simple `src/main.py`, pinned `requirements.txt`, and a starter README.
-- **service**: minimal service app (`src/app.py`), Dockerfile, requirements, and README.
-- **agent-protocol**: a protocol-driven multi-agent research/critic workflow demo with a Rich transcript viewer, structured brief generator, and protocol spec.
-
-Examples:
-
+## Tests & QA
 ```bash
-# ML experiment sandbox
-sageforge scaffold my-experiment --target ./sandbox --template ml-experiment
+# Feature tests
+php artisan test
 
-# Minimal service
-sageforge scaffold my-service --template service
-
-# Agent protocol demo
-sageforge scaffold discovery-protocol --template agent-protocol
+# Screenshot & UAT (Chromium required, DISPLAY=:99 in this workspace)
+node tests/screenshots.js
+node tests/uat.js
 ```
 
-Each scaffold writes a `sageforge.yaml` with the project name and template used.
+## Deployment / proxy notes
+- `bootstrap/app.php` trusts all proxies.
+- `App\Providers\AppServiceProvider` parses `Forwarded` / `X-Forwarded-*` to set the root URL (including ports) and force HTTPS when appropriate.
+- Use relative URLs (`route(..., absolute: false)`) to avoid localhost leaks over tunnels.
 
-## Agent protocol demo
-
-The `agent-protocol` template demonstrates a protocol-driven research/critic loop:
-- `src/protocol.py`: protocol/agent primitives and a default research ↔ critic loop.
-- `src/run_demo.py`: runs the protocol, prints a Rich transcript, and emits a structured brief.
-- `specs/protocol.md`: actors, turns, exit conditions, and output guarantees.
-- `requirements.txt`: pins `rich` for the terminal UI.
-
-Run it after scaffolding:
-
-```bash
-cd discovery-protocol
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python src/run_demo.py --topic "LLM evaluation harnesses"
-```
-
-Stop words like "ready", "handoff", or "done" end the dialogue; the run finishes with a synthesized brief.
-
-## Checklist helper
-
-```bash
-sageforge checklist --format markdown  # or --format table
-```
-
-Outputs a concise AI/ML project checklist you can paste into issues or READMEs.
-
-## Repo layout
-
-- `sageforge/` — scaffolding implementation and Jinja templates
-- `requirements.txt` — runtime dependencies for editable installs
-- `pyproject.toml` — package metadata and entry points
-
-The templates are intentionally minimal—extend them to match your team’s standards.
+## Repository history
+This branch rebases the original `skunk` scaffold (Python tooling) onto the Laravel e-learning app. The `.gitignore` retains relevant Python patterns alongside Laravel ignores.
